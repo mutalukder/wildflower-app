@@ -1,0 +1,36 @@
+const MODEL_URL = "model/";
+
+let model, maxPredictions;
+
+window.addEventListener("load", async () => {
+  await initModel();
+
+  document.getElementById("imageInput")
+    .addEventListener("change", handleImageUpload);
+});
+
+async function initModel() {
+  const modelURL = MODEL_URL + "model.json";
+  const metadataURL = MODEL_URL + "metadata.json";
+
+  model = await tmImage.load(modelURL, metadataURL);
+  maxPredictions = model.getTotalClasses();
+  console.log("Model Loaded!");
+}
+
+async function handleImageUpload(event) {
+  const file = event.target.files[0];
+  const img = document.getElementById("preview");
+
+  img.src = URL.createObjectURL(file);
+  img.onload = () => predict(img);
+}
+
+async function predict(img) {
+  const prediction = await model.predict(img);
+  prediction.sort((a, b) => b.probability - a.probability);
+
+  const top = prediction[0];
+  document.getElementById("result").textContent =
+    `Prediction: ${top.className} (${(top.probability * 100).toFixed(2)}%)`;
+}
